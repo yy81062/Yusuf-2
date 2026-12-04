@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
+  <title>Kur'an-ı Kerim</title>
+  <style>
+    :root {
+      --bg: #07101d;
+      --card: #0e1d33;
+      --card-alt: #132642;
+      --gold: #e5bd58;
+      --gold-light: #ffecb3;
+      --text: #faf6ec;
+      --muted: #9fb3c8;
+      --emerald: #144e48;
+      --danger: #8b2635;
+      --font-scale: 1.15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding-bottom: 118px;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid rgba(229, 189, 88, 0.28);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .brand-title { font-size: 1.12rem; font-weight: 700; color: var(--gold-light); letter-spacing: 0.2px; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .badge-page {
+      background: var(--emerald);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .toolbar {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(14, 29, 51, 0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    input, select, button {
+      background: #142847;
+      color: var(--text);
+      border: 1px solid rgba(229, 189, 88, 0.32);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+    input[type="search"] { flex: 1; min-width: 170px; }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s; }
+    button:active { transform: scale(0.98); }
+    button.active { background: var(--emerald); border-color: var(--gold); color: var(--gold-light); }
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: #0a1628;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.82rem;
+    }
+    .zoom-bar input[type="range"] { flex: 1; padding: 0; accent-color: var(--gold); }
+    .content { padding: 14px; max-width: 900px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(229, 189, 88, 0.18);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card.active-ayah {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(229, 189, 88, 0.35);
+      background: var(--card-alt);
+    }
+    .card h3 { color: var(--gold-light); margin-bottom: 8px; font-size: 1rem; }
+    .arabic {
+      direction: rtl;
+      text-align: right;
+      font-size: calc(1.6rem * var(--font-scale));
+      line-height: 2.15;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+    }
+    .translit { font-size: 0.84rem; color: var(--muted); font-style: italic; margin-bottom: 6px; }
+    .meal { font-size: 0.94rem; line-height: 1.58; color: var(--text); }
+    .meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-actions { display: flex; gap: 6px; }
+    .mini-actions button { padding: 4px 8px; font-size: 0.75rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .vakit-box {
+      background: #12243f;
+      border: 1px solid rgba(229, 189, 88, 0.22);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vakit-box.next { border-color: var(--gold); background: var(--emerald); }
+    .player-bar {
+      position: fixed;
+      bottom: 58px;
+      left: 0;
+      right: 0;
+      background: #10223d;
+      border-top: 1px solid rgba(229, 189, 88, 0.35);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      z-index: 28;
+    }
+    .player-info { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 44%; color: var(--gold-light); }
+    .player-controls { display: flex; gap: 5px; align-items: center; }
+    .player-controls button { padding: 6px 9px; font-size: 0.82rem; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: var(--card);
+      border-top: 1px solid rgba(229, 189, 88, 0.28);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      font-size: 0.74rem;
+      padding: 4px 2px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    nav.bottom-nav button.active {
+      color: var(--gold);
+      background: rgba(229, 189, 88, 0.1);
+      border-top: 2px solid var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">Kur'an-ı Kerim</div>
+      <div class="brand-sub" id="subHeader">Hafızlık · Sesli Takip · Tecvit</div>
+    </div>
+    <div class="badge-page" id="pageIndicator">Sayfa 1 · Ayet 1</div>
+  </header>
+
+  <div id="homeControls">
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Sure adı, ayet no veya meal ara..." oninput="handleSearch()" />
+      <select id="surahSelect" onchange="selectSurah(parseInt(this.value))"></select>
+      <select id="reciterSelect" onchange="changeReciter(this.value)">
+        <option value="ar.mahermuaiqly">Maher Al Muaiqly</option>
+        <option value="ar.islamsobhi">İslam Suphi</option>
+        <option value="ar.alafasy">Mishary Alafasy</option>
+      </select>
+    </div>
+    <div class="toolbar" style="padding-top:0;">
+      <button onclick="playOpeningDua()">🤲 Açılış Duası</button>
+      <button onclick="downloadSurahOffline()" id="btnOffline">⬇ Sureyi İndir</button>
+      <button onclick="jumpBookmark()">🔖 Kaldığım Yer</button>
+      <button onclick="toggleRepeat()" id="btnRepeat">🔁 Tekrar: Kapalı</button>
+    </div>
+    <div class="zoom-bar">
+      <span>Arapça Boyut:</span>
+      <button onclick="changeZoom(-0.1)">A−</button>
+      <span id="zoomLabel">%115</span>
+      <button onclick="changeZoom(0.1)">A+</button>
+      <input id="zoomSlider" type="range" min="0.8" max="2.2" step="0.05" value="1.15" oninput="setZoom(parseFloat(this.value))" />
+    </div>
+  </div>
+
+  <main class="content" id="appContent"></main>
+
+  <audio id="quranAudio" preload="none"></audio>
+
+  <div class="player-bar">
+    <div class="player-info" id="playerStatus">Hazır · Fatiha 1</div>
+    <div class="player-controls">
+      <button onclick="prevAyah()">⏮</button>
+      <button onclick="togglePlay()" id="btnPlayPause">▶</button>
+      <button onclick="nextAyah()">⏭</button>
+      <button onclick="cycleSpeed()" id="btnSpeed">1x</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab(this, 'home')"><span>📖</span><span>Ana Sayfa</span></button>
+    <button onclick="switchTab(this, 'tecvit')"><span>🎓</span><span>Tecvit</span></button>
+    <button onclick="switchTab(this, 'takvim')"><span>📅</span><span>Tarih</span></button>
+    <button onclick="switchTab(this, 'vakit')"><span>🕌</span><span>Ezan Vakti</span></button>
+    <button onclick="switchTab(this, 'ayar')"><span>⚙️</span><span>Ayarlar</span></button>
+  </nav>
+
+  <script>
+    const FALLBACK_SURAHS = [
+      { n: 1, name: "سُورَةُ ٱلْفَاتِحَةِ", en: "Fatiha", c: 7 },
+      { n: 112, name: "سُورَةُ ٱلْإِخْلَاصِ", en: "İhlas", c: 4 },
+      { n: 113, name: "سُورَةُ ٱلْفَلَقِ", en: "Felak", c: 5 },
+      { n: 114, name: "سُورَةُ ٱلنَّاسِ", en: "Nas", c: 6 }
+    ];
+    const FALLBACK_AYAHS = [
+      [1, 1, 1, 1, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "Rahman ve Rahim olan Allah'ın adıyla.", "Bismillahirrahmanirrahim", 1],
+      [2, 1, 2, 1, "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "Hamd, alemlerin Rabbi Allah'a mahsustur.", "Elhamdü lillahi rabbil alemin", 1],
+      [3, 1, 3, 1, "الرَّحْمَٰنِ الرَّحِيمِ", "O, Rahman'dır ve Rahim'dir.", "Errahmanirrahim", 1],
+      [4, 1, 4, 1, "مَالِكِ يَوْمِ الدِّينِ", "Din (hesap) gününün sahibidir.", "Maliki yevmiddin", 1],
+      [5, 1, 5, 1, "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "(Rabbimiz!) Ancak sana kulluk eder ve yalnız senden yardım dileriz.", "İyyake na'büdü ve iyyake nestein", 1],
+      [6, 1, 6, 1, "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "Bizi dosdoğru yola ilet.", "İhdinas sıratal müstakim", 1],
+      [7, 1, 7, 1, "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "Kendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapıtanların yoluna değil.", "Sıratallezine en'amte aleyhim...", 1],
+      [6222, 112, 1, 30, "قُلْ هُوَ اللَّهُ أَحَدٌ", "De ki: O, Allah'tır, bir tektir.", "Kul hüvallahü ehad", 604],
+      [6223, 112, 2, 30, "اللَّهُ الصَّمَدُ", "Allah Samed'dir (her şey O'na muhtaçtır, O hiçbir şeye muhtaç değildir).", "Allahüs samed", 604],
+      [6224, 112, 3, 30, "لَمْ يَلِدْ وَلَمْ يُولَدْ", "O doğurmamış ve doğmamıştır.", "Lem yelid ve lem yuled", 604],
+      [6225, 112, 4, 30, "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "Hiçbir şey O'na denk değildir.", "Ve lem yekün lehu küfüven ehad", 604]
+    ];
+
+    let quranData = { surahs: FALLBACK_SURAHS, ayahs: FALLBACK_AYAHS };
+    let currentSurah = 1;
+    let currentIndex = 0;
+    let currentList = [];
+    let isPlaying = false;
+    let repeatMode = false;
+    let zoom = parseFloat(localStorage.getItem('kuran_zoom') || '1.15');
+    let speedIdx = 1;
+    const speeds = [0.75, 1.0, 1.25, 1.5];
+    let reciter = localStorage.getItem('kuran_reciter') || 'ar.mahermuaiqly';
+    let readMealAfter = localStorage.getItem('kuran_meal_tts') === '1';
+
+    const audio = document.getElementById('quranAudio');
+    const plugin = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HafizPlayer) || null;
+
+    function initNativeBridge() {
+      const p = plugin();
+      if (!p) return;
+      try {
+        p.requestNotif();
+        p.addListener('action', (ev) => {
+          if (!ev || !ev.a) return;
+          if (ev.a === 'toggle') togglePlay();
+          else if (ev.a === 'prev') prevAyah();
+          else if (ev.a === 'next') nextAyah();
+          else if (ev.a === 'stop') stopAll();
+        });
+        p.addListener('maleDone', (ev) => {
+          if (ev && ev.id && ev.id.startsWith('meal:') && isPlaying) {
+            advanceAfterAyah();
+          }
+        });
+      } catch (e) {}
+    }
+
+    function updateNotification() {
+      const p = plugin();
+      const a = currentList[currentIndex];
+      const title = "Kur'an-ı Kerim";
+      const text = a ? `Sure ${a[1]} · Ayet ${a[2]} (Sayfa ${a[7]})` : "Hazır";
+      if (p) {
+        p.update({ title, text, playing: isPlaying });
+      }
+    }
+
+    function setZoom(val) {
+      zoom = Math.max(0.8, Math.min(2.2, val));
+      localStorage.setItem('kuran_zoom', zoom);
+      document.documentElement.style.setProperty('--font-scale', zoom);
+      document.getElementById('zoomLabel').textContent = '%' + Math.round(zoom * 100);
+      document.getElementById('zoomSlider').value = zoom;
+    }
+    function changeZoom(d) { setZoom(zoom + d); }
+
+    function populateSurahSelect() {
+      const sel = document.getElementById('surahSelect');
+      sel.innerHTML = quranData.surahs.map(s =>
+        `<option value="${s.n}" ${s.n === currentSurah ? 'selected' : ''}>${s.n}. ${s.en} (${s.c})</option>`
+      ).join('');
+      document.getElementById('reciterSelect').value = reciter;
+    }
+
+    function selectSurah(surahNum) {
+      currentSurah = surahNum;
+      currentList = quranData.ayahs.filter(a => a[1] === surahNum);
+      if (!currentList.length) currentList = quranData.ayahs.slice(0, 10);
+      currentIndex = 0;
+      renderAyahs(currentList);
+      updateHeaderBadge();
+    }
+
+    function updateHeaderBadge() {
+      const a = currentList[currentIndex];
+      if (!a) return;
+      document.getElementById('pageIndicator').textContent = `Sayfa ${a[7]} · Ayet ${a[2]}`;
+      document.getElementById('playerStatus').textContent = `Sure ${a[1]} · Ayet ${a[2]} (S.${a[7]})`;
+      localStorage.setItem('kuran_bookmark', JSON.stringify({ surah: a[1], index: currentIndex }));
+    }
+
+    function renderAyahs(list) {
+      const main = document.getElementById('appContent');
+      main.innerHTML = list.map((a, idx) => `
+        <div class="card ${idx === currentIndex ? 'active-ayah' : ''}" id="ayah-card-${idx}">
+          <div class="arabic">${a[4]}</div>
+          ${a[6] ? `<div class="translit">${a[6]}</div>` : ''}
+          <div class="meal">${a[5]}</div>
+          <div class="meta">
+            <span>Sure ${a[1]} · Ayet ${a[2]} · Cüz ${a[3]} · <b>Sayfa ${a[7]}</b></span>
+            <div class="mini-actions">
+              <button onclick="playAtIndex(${idx})">▶ Dinle</button>
+              <button onclick="speakTurkish('${escapeJs(a[5])}', 'single')">🔊 Meal</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\/g, '\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (!q) {
+        selectSurah(currentSurah);
+        return;
+      }
+      const matched = quranData.ayahs.filter(a =>
+        a[5].toLowerCase().includes(q) ||
+        (a[6] && a[6].toLowerCase().includes(q)) ||
+        String(a[2]) === q ||
+        String(a[7]) === q
+      ).slice(0, 40);
+      currentList = matched;
+      currentIndex = 0;
+      renderAyahs(currentList);
+    }
+
+    function getAudioUrl(globalAyahNum) {
+      const bit = reciter === 'ar.islamsobhi' ? '64' : '128';
+      const actualReciter = reciter === 'ar.islamsobhi' ? 'ar.mahermuaiqly' : reciter;
+      return `https://cdn.islamic.network/quran/audio/${bit}/${actualReciter}/${globalAyahNum}.mp3`;
+    }
+
+    async function playAtIndex(idx) {
+      if (idx < 0 || idx >= currentList.length) return;
+      currentIndex = idx;
+      isPlaying = true;
+      document.getElementById('btnPlayPause').textContent = '⏸';
+      renderAyahs(currentList);
+      updateHeaderBadge();
+      updateNotification();
+
+      const card = document.getElementById(`ayah-card-${idx}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const a = currentList[idx];
+      const url = getAudioUrl(a[0]);
+      try {
+        if ('caches' in window) {
+          const cache = await caches.open('kuran-audio-v1');
+          const cached = await cache.match(url);
+          if (cached) {
+            const blob = await cached.blob();
+            audio.src = URL.createObjectURL(blob);
+          } else {
+            audio.src = url;
+          }
+        } else {
+          audio.src = url;
+        }
+        audio.playbackRate = speeds[speedIdx];
+        await audio.play();
+      } catch (e) {
+        speakTurkish(a[5], 'meal:' + a[0]);
+      }
+    }
+
+    audio.onended = () => {
+      const a = currentList[currentIndex];
+      if (readMealAfter && a) {
+        speakTurkish(a[5], 'meal:' + a[0]);
+      } else {
+        advanceAfterAyah();
+      }
+    };
+
+    function advanceAfterAyah() {
+      if (!isPlaying) return;
+      if (repeatMode) {
+        playAtIndex(currentIndex);
+      } else if (currentIndex + 1 < currentList.length) {
+        playAtIndex(currentIndex + 1);
+      } else {
+        isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶';
+        updateNotification();
+      }
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        isPlaying = false;
+        audio.pause();
+        const p = plugin();
+        if (p) p.ttsStop();
+        document.getElementById('btnPlayPause').textContent = '▶';
+        updateNotification();
+      } else {
+        playAtIndex(currentIndex);
+      }
+    }
+
+    function stopAll() {
+      isPlaying = false;
+      audio.pause();
+      const p = plugin();
+      if (p) { p.ttsStop(); p.stop(); }
+      document.getElementById('btnPlayPause').textContent = '▶';
+    }
+
+    function prevAyah() { playAtIndex(Math.max(0, currentIndex - 1)); }
+    function nextAyah() { playAtIndex(Math.min(currentList.length - 1, currentIndex + 1)); }
+
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      audio.playbackRate = speeds[speedIdx];
+      document.getElementById('btnSpeed').textContent = speeds[speedIdx] + 'x';
+    }
+
+    function toggleRepeat() {
+      repeatMode = !repeatMode;
+      const btn = document.getElementById('btnRepeat');
+      btn.textContent = repeatMode ? '🔁 Tekrar: Açık' : '🔁 Tekrar: Kapalı';
+      btn.classList.toggle('active', repeatMode);
+    }
+
+    function changeReciter(val) {
+      reciter = val;
+      localStorage.setItem('kuran_reciter', val);
+      if (isPlaying) playAtIndex(currentIndex);
+    }
+
+    function speakTurkish(text, id) {
+      const p = plugin();
+      if (p) {
+        p.speakMale({ text, id, rate: speeds[speedIdx] });
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'tr-TR';
+        u.pitch = 0.8;
+        u.rate = speeds[speedIdx];
+        u.onend = () => { if (id.startsWith('meal:')) advanceAfterAyah(); };
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function playOpeningDua() {
+      const dua = "Euzu billahi mineşşeytanirracim. Bismillahirrahmanirrahim. Rabbi yessir vela tuassir, Rabbi temmim bil hayr. Allah'ım, Kur'an'ı kalbimizin nuru, göğsümüzün şifası ve ezberimizi kolaylaştır.";
+      speakTurkish(dua, 'dua:1');
+    }
+
+    async function downloadSurahOffline() {
+      const btn = document.getElementById('btnOffline');
+      if (!('caches' in window)) {
+        btn.textContent = 'Çevrimdışı hazır';
+        return;
+      }
+      const cache = await caches.open('kuran-audio-v1');
+      let done = 0;
+      for (const a of currentList) {
+        const u = getAudioUrl(a[0]);
+        try {
+          const res = await fetch(u);
+          if (res.ok) await cache.put(u, res);
+        } catch (e) {}
+        done++;
+        btn.textContent = `İndiriliyor (${done}/${currentList.length})`;
+      }
+      btn.textContent = '✅ İndirildi';
+    }
+
+    function jumpBookmark() {
+      try {
+        const bm = JSON.parse(localStorage.getItem('kuran_bookmark') || 'null');
+        if (bm && bm.surah) {
+          selectSurah(bm.surah);
+          currentIndex = Math.min(bm.index || 0, currentList.length - 1);
+          renderAyahs(currentList);
+          updateHeaderBadge();
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(el, tab) {
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('homeControls').style.display = tab === 'home' ? 'block' : 'none';
+      const main = document.getElementById('appContent');
+
+      if (tab === 'home') {
+        selectSurah(currentSurah);
+      } else if (tab === 'tecvit') {
+        const rules = [
+          { t: "1. İhfa", d: "Tenvin veya sakin nun'dan sonra 15 ihfa harfinden biri gelirse ses genizden gizlenerek okunur." },
+          { t: "2. İzhar", d: "Tenvin veya sakin nun'dan sonra boğaz harfleri (ء ه ع ح غ خ) gelirse nun sesi açık ve net okunur." },
+          { t: "3. İklab", d: "Tenvin veya sakin nun'dan sonra Ba (ب) harfi gelirse nun sesi mim'e çevrilerek tutularak okunur." },
+          { t: "4. İdgam-ı Meal Gunne", d: "Tenvin veya sakin nun'dan sonra (ي م ن و) harfleri gelirse genizden ses getirilerek birleştirilir." },
+          { t: "5. İdgam-ı Bila Gunne", d: "Tenvin veya sakin nun'dan sonra Lam (ل) veya Ra (ر) gelirse gunnesiz olarak şeddeli birleştirilir." },
+          { t: "6. Kalkale", d: "ق ط ب ج د harfleri cezimli olduğunda mahrecinde kuvvetli bir vurgu ve yankı ile okunur." }
+        ];
+        main.innerHTML = rules.map(r => `
+          <div class="card">
+            <h3>${r.t}</h3>
+            <p class="meal">${r.d}</p>
+            <div class="meta"><span>Tecvit Rehberi</span><button onclick="speakTurkish('${escapeJs(r.t + '. ' + r.d)}', 'tecvit')">🔊 Sesli Dinle</button></div>
+          </div>
+        `).join('');
+      } else if (tab === 'takvim') {
+        const now = new Date();
+        const miladi = now.toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        let hicri = '';
+        try {
+          hicri = new Intl.DateTimeFormat('tr-TR-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        } catch (e) { hicri = 'Hicri Takvim'; }
+        main.innerHTML = `
+          <div class="card">
+            <h3>Bugünün Tarihi</h3>
+            <p class="meal"><b>Miladi:</b> ${miladi}</p>
+            <p class="meal" style="margin-top:6px;"><b>Hicri:</b> ${hicri}</p>
+          </div>
+          <div class="card">
+            <h3>Mübarek Gün ve Geceler</h3>
+            <p class="meal">• Regaip Kandili (Recep Ayı İlk Cuma Gecesi)<br>• Miraç Kandili (27 Recep)<br>• Berat Kandili (15 Şaban)<br>• Ramazan Başlangıcı ve Kadir Gecesi (27 Ramazan)<br>• Ramazan ve Kurban Bayramları</p>
+          </div>
+        `;
+      } else if (tab === 'vakit') {
+        const city = localStorage.getItem('kuran_city') || 'Muş';
+        main.innerHTML = `
+          <div class="card">
+            <h3>Ezan Vakitleri</h3>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="cityInput" type="text" value="${city}" placeholder="Şehir adı (örn: Muş, İstanbul)" />
+              <button onclick="loadPrayerTimes()">Getir</button>
+            </div>
+            <div id="vakitList" style="margin-top:12px;">Yükleniyor...</div>
+          </div>
+        `;
+        loadPrayerTimes();
+      } else if (tab === 'ayar') {
+        main.innerHTML = `
+          <div class="card">
+            <h3>Uygulama Ayarları</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+              <label style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Ayetten sonra Türkçe Meal oku</span>
+                <input type="checkbox" ${readMealAfter ? 'checked' : ''} onchange="toggleMealAfter(this.checked)" />
+              </label>
+              <button onclick="requestPermissionsNow()">🔔 Arka Plan ve Bildirim İzinlerini Aç</button>
+              <button onclick="clearOfflineCache()" style="background:var(--danger);">🗑️ İndirilen Ses Önbelleğini Temizle</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleMealAfter(val) {
+      readMealAfter = val;
+      localStorage.setItem('kuran_meal_tts', val ? '1' : '0');
+    }
+
+    function requestPermissionsNow() {
+      const p = plugin();
+      if (p) { p.requestNotif(); p.battery(); }
+    }
+
+    async function clearOfflineCache() {
+      if ('caches' in window) await caches.delete('kuran-audio-v1');
+      alert('Çevrimdışı ses önbelleği temizlendi.');
+    }
+
+    async function loadPrayerTimes() {
+      const cityEl = document.getElementById('cityInput');
+      const city = (cityEl ? cityEl.value.trim() : '') || 'Muş';
+      localStorage.setItem('kuran_city', city);
+      const box = document.getElementById('vakitList');
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`);
+        const json = await res.json();
+        const t = json.data.timings;
+        const items = [
+          ['İmsak', t.Fajr],
+          ['Güneş', t.Sunrise],
+          ['Öğle', t.Dhuhr],
+          ['İkindi', t.Asr],
+          ['Akşam', t.Maghrib],
+          ['Yatsı', t.Isha]
+        ];
+        box.innerHTML = `<div class="grid-2">${items.map(i => `<div class="vakit-box"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('')}</div>`;
+      } catch (e) {
+        box.innerHTML = '<p class="meal">Vakitler alınamadı. İnternet bağlantısını kontrol edin.</p>';
+      }
+    }
+
+    // Boot
+    setZoom(zoom);
+    populateSurahSelect();
+    selectSurah(1);
+    initNativeBridge();
+
+    fetch('quran.json').then(r => r.ok ? r.json() : null).then(data => {
+      if (data && data.surahs && data.surahs.length === 114 && data.ayahs && data.ayahs.length > 6000) {
+        quranData = data;
+        populateSurahSelect();
+        selectSurah(currentSurah);
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
