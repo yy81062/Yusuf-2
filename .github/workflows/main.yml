@@ -1,0 +1,127 @@
+name: Kuran-i Kerim APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Java kur
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Web dosyalarini hazirla
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Kuran verisini indir ve uygulamaya gom
+        run: python3 fetch_data.py
+
+      - name: Bagimliliklari kur
+        run: npm install --no-audit --no-fund
+
+      - name: Android projesi olustur
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Simgeler ve acilis ekrani
+        run: |
+          pip install pillow || echo "pillow kurulamadi"
+          python3 make_icons.py || echo "simge olusturulamadi"
+
+      - name: Yerel oynatici ve manifest duzenlemeleri
+        run: |
+          MA=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
+          D=$(dirname "$MA")
+          cp HafizPlayerPlugin.java HafizPlayerService.java MainActivity.java "$D"/
+          M=android/app/src/main/AndroidManifest.xml
+          if [ -f "$M" ]; then
+            python3 - <<'PY'
+p = "android/app/src/main/AndroidManifest.xml"
+s = open(p, encoding="utf-8").read()
+perms = [
+    "android.permission.INTERNET",
+    "android.permission.WAKE_LOCK",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+]
+for perm in perms:
+    tag = f'<uses-permission android:name="{perm}" />'
+    if tag not in s:
+        s = s.replace("<application", tag + "\n    <application", 1)
+if "HafizPlayerService" not in s and "</application>" in s:
+    svc = '''        <service
+            android:name="com.yusuf.kuranikerim.HafizPlayerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+'''
+    s = s.replace("</application>", svc + "    </application>", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+          fi
+          S=android/app/src/main/res/values/strings.xml
+          if [ -f "$S" ]; then
+            python3 - <<'PY'
+import re
+p = "android/app/src/main/res/values/strings.xml"
+s = open(p, encoding="utf-8").read()
+s = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">Kur\'an-ı Kerim</string>', s)
+s = re.sub(r'<string name="title_activity_main">.*?</string>', '<string name="title_activity_main">Kur\'an-ı Kerim</string>', s)
+open(p, "w", encoding="utf-8").write(s)
+PY
+          fi
+
+      - name: Capacitor senkronla
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap sync android
+
+      - name: APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK adini duzenle
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kuran-i-Kerim.apk
+
+      - name: APK artifact yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuran-i-Kerim-APK
+          path: Kuran-i-Kerim.apk
+
+      - name: Release olustur
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Kur'an-ı Kerim ${{ github.run_number }}
+          files: Kuran-i-Kerim.apk
